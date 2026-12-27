@@ -1,0 +1,36 @@
+name: Rexy installation
+
+on:
+  pull_request:
+    paths:
+      - Formula/rexy.rb
+      - .github/workflows/rexy.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Tap this checkout
+        run: |
+          brew tap t-rexlabs/tap "$GITHUB_WORKSPACE"
+          test "$(git -C "$(brew --repository t-rexlabs/tap)" rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install and test the linked client
+        run: |
+          brew install t-rexlabs/tap/rexy
+          brew test t-rexlabs/tap/rexy
+          rexy --version
+          rexy --offline doctor --json
