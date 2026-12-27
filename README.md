@@ -6,10 +6,9 @@ Homebrew packages for [T-Rex Labs](https://github.com/T-RexLabs).
 
 This preview builds [Rexy Terminal](https://github.com/T-RexLabs/rexy/tree/d116622a8c3daa071147de42a151ff108970f044) from a checksummed source archive on macOS. Apple Silicon uses Homebrew’s Rust package. Intel Macs use a temporary, checksummed Rust 1.89 toolchain because Homebrew has [stopped building Intel bottles](https://docs.brew.sh/Support-Tiers). The initial compilation can take several minutes.
 
-While this tap is private, use a GitHub account with access and a configured SSH key.
+Install Rexy directly with [Homebrew](https://brew.sh/). The command adds this public tap automatically.
 
 ```sh
-brew tap t-rexlabs/tap git@github.com:T-RexLabs/homebrew-tap.git
 brew install t-rexlabs/tap/rexy
 rexy --version
 rexy --offline doctor --json
