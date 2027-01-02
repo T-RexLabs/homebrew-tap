@@ -1,9 +1,9 @@
 class RexyDesktop < Formula
   desc "Native macOS workspace for Rexy conversations, projects and knowledge"
   homepage "https://github.com/T-RexLabs/rexy"
-  url "https://github.com/T-RexLabs/rexy/archive/7d845ca9af7ff28ada791e160a3e64904dd6a505.tar.gz"
+  url "https://github.com/T-RexLabs/rexy/archive/b8979bcb60d828f1ed141aa0ed5a974766d87601.tar.gz"
   version "0.1.0-pre3"
-  sha256 "ac8b36bff5132403da9c017ceb2e567ba7625b4bf2f75201811f7c650d424cb7"
+  sha256 "b362bebeee93bb8be525d5766100d35e88de61b1489b16d05eb09282ad9def64"
 
   depends_on xcode: ["26.0", :build]
   depends_on macos: :sonoma
