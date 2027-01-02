@@ -1,0 +1,63 @@
+name: Rexy Desktop installation
+
+on:
+  pull_request:
+    paths:
+      - Formula/rexy-desktop.rb
+      - Formula/rexy.rb
+      - .github/workflows/rexy-desktop.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 100 || 60 }}
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Select Xcode with Swift 6.2 or newer
+        run: |
+          if [ "$(xcodebuild -version | awk 'NR == 1 {print int($2)}')" -lt 26 ]; then
+            xcode="$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' | sort -V | tail -1)"
+            test -n "$xcode"
+            sudo xcode-select --switch "$xcode/Contents/Developer"
+          fi
+          swift --version
+      - name: Tap this checkout
+        run: |
+          brew tap t-rexlabs/tap "$GITHUB_WORKSPACE"
+          test "$(git -C "$(brew --repository t-rexlabs/tap)" rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install both clients
+        run: |
+          brew install t-rexlabs/tap/rexy
+          brew test t-rexlabs/tap/rexy
+          brew install t-rexlabs/tap/rexy-desktop
+          brew audit --formula t-rexlabs/tap/rexy-desktop
+          brew test t-rexlabs/tap/rexy-desktop
+          brew test t-rexlabs/tap/rexy
+      - name: Upgrade through the stable launcher
+        run: |
+          recipe="$(brew --repository t-rexlabs/tap)/Formula/rexy-desktop.rb"
+          # Exercise Homebrew replacement even when there is no older public build.
+          old="$(realpath "$(brew --prefix rexy-desktop)")"
+          ruby -i -pe '$_ += "  revision 1\n" if /^  version /' "$recipe"
+          brew upgrade t-rexlabs/tap/rexy-desktop
+          test "$old" != "$(realpath "$(brew --prefix rexy-desktop)")"
+          brew test t-rexlabs/tap/rexy-desktop
+      - name: Remove Desktop and check the terminal client
+        run: |
+          brew uninstall --force t-rexlabs/tap/rexy-desktop
+          test ! -e "$(brew --prefix)/bin/rexy-desktop"
+          test ! -e "$(brew --prefix)/opt/rexy-desktop"
+          brew test t-rexlabs/tap/rexy
